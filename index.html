@@ -205,7 +205,7 @@ function App() {
         <p className="text-sm mt-2" style={{ color: "#8a7d6b" }}>AI에게 "또"를 열두 번 던져서 얻은 21가지 답, 그리고 그 과정에서 증명된 한 가지</p>
       </header>
 
-      <div className="flex flex-1 min-h-0">
+      <div className="flex flex-col md:flex-row flex-1 min-h-0">
         {/* Sidebar */}
         <nav className="hidden md:flex flex-col flex-shrink-0 w-52 py-4 overflow-y-auto" style={{ borderRight: "1px solid #e8e1d5" }}>
           {SECTIONS.map((s, i) => {
