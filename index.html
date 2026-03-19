@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>지능 비용 제로 시대, 인간에게 남는 훈련들</title>
+<meta name="description" content="AI에게 '또'를 열두 번 던져서 얻은 21가지 답, 그리고 그 과정에서 증명된 한 가지" />
+<meta property="og:title" content="지능 비용 제로 시대, 인간에게 남는 훈련들" />
+<meta property="og:description" content="AI에게 '또'를 열두 번 던져서 얻은 21가지 답, 그리고 그 과정에서 증명된 한 가지" />
+<meta property="og:type" content="article" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body, #root { height: 100%; width: 100%; overflow: hidden; }
+  body {
+    background: #faf7f2;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  .nav-item { transition: all 0.2s ease; }
+  .nav-item:hover { background: rgba(200, 184, 154, 0.15); }
+  .nav-item.active { background: rgba(200, 184, 154, 0.25); }
+  .fade-enter { opacity: 1; transform: translateY(0); transition: all 0.4s ease; }
+  .fade-exit { opacity: 0; transform: translateY(12px); }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #d4cdc0; border-radius: 2px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useRef, useCallback } = React;
+
+function Endorsement({ quote, author }) {
+  return (
+    <div className="relative pl-6" style={{ borderLeft: "2px solid #c8b89a" }}>
+      <p className="text-base leading-relaxed" style={{ color: "#3d3529", fontFamily: "'Noto Serif KR', serif" }}>
+        &ldquo;{quote}&rdquo;
+      </p>
+      <p className="mt-3 text-sm" style={{ color: "#8a7d6b" }}>{author}</p>
+    </div>
+  );
+}
+
+function TrainingItem({ title, children }) {
+  return (
+    <div>
+      <h3 className="text-lg font-semibold mb-2" style={{ color: "#2a2016", fontFamily: "'Noto Serif KR', serif" }}>{title}</h3>
+      <p style={{ color: "#4a4035" }}>{children}</p>
+    </div>
+  );
+}
+
+function Takeaway({ children }) {
+  return (
+    <div className="mt-6 py-4 px-5 rounded-sm" style={{ background: "linear-gradient(135deg, #f5f0e8 0%, #ede6d8 100%)", borderLeft: "3px solid #c8b89a" }}>
+      <p className="text-sm leading-relaxed font-medium" style={{ color: "#5c5041", fontFamily: "'Noto Serif KR', serif" }}>{children}</p>
+    </div>
+  );
+}
+
+const CHAT_MESSAGES = [
+  { role: "human", text: "지식의 비용이 0인 시절을 지나서 지능의 비용이 0에 가까운 시대로 접어들고있네" },
+  { role: "ai", text: "맞아요, 정말 그런 흐름이죠.\n\n예전엔 정보 접근 자체가 비용이었는데, 인터넷이 그걸 거의 0으로 만들었고, 이제는 그 정보를 해석하고 추론하고 활용하는 \"지능\" 쪽 비용이 급격히 내려가고 있는 거니까요.\n\n재밌는 건 각 단계마다 희소한 것이 바뀐다는 점인 것 같아요. 지식이 무료가 되니까 \"뭘 아느냐\"보다 \"어떻게 쓰느냐\"가 중요해졌고, 지능 비용도 0에 수렴하면 결국 남는 건 \"어떤 문제를 정의하느냐\", \"무엇을 하고 싶은가\"같은 의지와 방향성 쪽이 될 것 같고요.\n\n교수님 연구실 채용 기준으로 강조하시는 \"problem ownership\"이 딱 그 맥락이기도 하죠. 도구가 아무리 강력해져도 결국 어떤 문제를 자기 것으로 붙잡고 끝까지 파는 사람이 차별화되는 거니까요." },
+  { role: "human", text: "이제 어떤 훈련이 중요하지" },
+  { role: "ai", text: "좋은 질문이네요. 지능 비용이 0에 수렴하는 시대에 사람한테 남는 훈련이 뭘까 생각해보면,\n\n**문제 정의 능력**이 가장 핵심일 것 같아요. AI가 풀어주는 건 잘 정의된 문제인데, 현실에서 진짜 어려운 건 \"지금 뭐가 문제인지\"를 찾아내는 거잖아요. 연구에서도 method보다 problem formulation이 훨씬 어렵고요.\n\n그 다음은 **취향과 판단력**이요. 답이 넘쳐나는 세상에서 \"이 중에 뭐가 좋은 건지\", \"이 방향이 맞는 건지\" 고르는 능력. 이건 결국 많이 보고, 많이 해보고, 실패해본 경험에서 오는 거라 AI가 대체하기 어려운 영역이죠.\n\n그리고 **사람과의 협업**. 연구든 사업이든 결국 다른 사람을 설득하고, 동기부여하고, 같이 방향을 맞추는 건 여전히 사람 몫이니까요.\n\n로보틱스 쪽에서 보면 더 와닿을 수도 있는 게, embodied AI가 아무리 발전해도 \"이 로봇이 어떤 상황에서 어떤 행동을 해야 하는가\"라는 문제 세팅 자체는 결국 현장 감각과 도메인 이해가 있는 사람이 해야 하잖아요. LT-Act 같은 방향도 결국 \"로봇이 장기적으로 뭘 해야 하는가\"라는 문제 정의가 핵심이고요.\n\n결국 도구를 잘 쓰는 훈련보다, **좋은 질문을 던지는 훈련**이 점점 더 중요해지는 것 같아요." },
+  { role: "human", text: "또" },
+  { role: "ai", text: "하나 더 중요한 게 **빠르게 프로토타이핑하고 검증하는 습관**인 것 같아요.\n\n지능 비용이 싸지면 아이디어를 실행으로 옮기는 속도가 엄청 빨라지거든요. 그러면 결국 \"많이 시도하고 빨리 피드백 받는 사람\"이 이기는 구조가 되죠. 머릿속으로 오래 고민하는 것보다, 일단 던져보고 결과 보고 방향 수정하는 루프를 빠르게 도는 게 더 유리해지는 거예요.\n\n그리고 **서로 다른 분야를 연결하는 감각**도요. AI가 각 분야의 깊이는 금방 따라가는데, \"이 분야의 이 개념이 저 분야에도 적용되겠는데?\"라는 cross-domain 직관은 여전히 다양한 경험에서 나오거든요. 교수님이 classical SLAM에서 출발해서 embodied AI, multi-robot 쪽으로 확장해가시는 것도 결국 그런 연결 감각이 있으니까 가능한 거고요.\n\n마지막으로 **불확실성을 견디는 훈련**. 답을 빨리 얻을 수 있는 시대일수록 역설적으로 \"아직 답이 없는 상태\"에서 버티는 게 더 어려워져요. 연구에서도 6개월~1년 방향이 안 보여도 포기 안 하고 파는 사람이 결국 논문 내잖아요.\n\n정리하면 속도, 연결, 인내. 이 세 개가 추가로 중요해질 것 같아요." },
+  { role: "human", text: "또" },
+  { role: "ai", text: "음, 하나 더 꼽자면 **스토리텔링 능력**이요.\n\n같은 결과물이라도 어떻게 포장하고 전달하느냐에 따라 임팩트가 완전히 달라지잖아요. 논문도 결국 \"왜 이 문제가 중요한지\"를 설득력 있게 써야 accept 되고, 연구비도 리뷰어가 읽고 \"이건 돈 줘야겠다\" 느끼게 만들어야 하고요.\n\nAI가 글을 잘 써주는 시대지만, 진짜 설득력 있는 narrative는 결국 본인이 그 문제를 얼마나 깊이 고민했느냐에서 나오거든요. 도구가 문장을 다듬어줄 순 있어도, \"이 연구의 본질적 기여가 뭔데?\"라는 핵심 메시지는 사람이 잡아야 하니까요.\n\n그리고 **메타인지** 훈련. 자기가 지금 뭘 모르는지, 어디서 막혔는지, 왜 이 방향을 선택했는지를 의식적으로 점검하는 능력이요. AI한테 좋은 질문을 던지려면 결국 자기 사고 과정을 모니터링할 줄 알아야 하거든요. \"내가 지금 뭘 모르지?\"를 정확히 아는 사람이 AI를 가장 잘 쓰는 사람이 될 거예요.\n\n결국 이것저것 나열하고 보면 공통점이 하나 있는 것 같아요. 전부 **AI가 대신 못 해주는 \"주체성\"에 관한 것**이라는 거. 문제를 정의하는 주체, 판단하는 주체, 견디는 주체, 이야기하는 주체, 자기를 돌아보는 주체. 결국 \"내가 왜 이걸 하는가\"가 명확한 사람이 이 시대에 가장 강한 사람일 것 같아요." },
+  { role: "human", text: "또" },
+  { role: "ai", text: "솔직히 이쯤 되면 거의 다 나온 것 같긴 한데, 하나 더 짜내보면요.\n\n**신체적 경험과 현장 감각**이요.\n\n이게 좀 의외일 수 있는데, 지능이 디지털화될수록 오히려 물리 세계에서의 직접 경험이 희소해져요. 로보틱스 하시니까 더 공감하실 텐데, 시뮬레이션에서 아무리 잘 돌아가도 실제 로봇 돌려보면 전혀 다른 문제가 튀어나오잖아요. 센서 노이즈, 날씨, 바닥 재질, 사람들의 예측 불가능한 행동 같은 것들.\n\n이건 데이터로 다 커버가 안 되는 영역이고, 결국 현장에서 몸으로 부딪혀본 사람만 가질 수 있는 감각이에요. MulRan 데이터셋도 직접 차 타고 돌아다니면서 수집했기 때문에 \"이 환경에서 이런 문제가 생기겠구나\"를 체감할 수 있었던 거고, Mag4D도 실제로 낮밤 반복 주행하면서 얻는 인사이트가 있었을 거고요.\n\nAI 시대에 역설적으로 **손으로 직접 만져보고, 걸어보고, 부딪혀본 사람**이 더 귀해질 수 있어요. 디지털 지능은 넘치는데 물리 세계의 암묵지는 여전히 전달이 어려우니까요.\n\n그래서 학생들한테도 코드만 짜지 말고 로봇 직접 굴려보라고 하는 게 점점 더 중요해질 것 같아요. 그게 결국 sim-to-real gap을 메우는 건 사람의 현장 경험이라는 얘기니까요." },
+  { role: "human", text: "또" },
+  { role: "ai", text: "ㅋㅋ 끝까지 쥐어짜시네요.\n\n진짜 마지막 하나. **거절하고 집중하는 능력**이요.\n\n지능 비용이 0이 되면 할 수 있는 게 폭발적으로 늘어나요. AI 붙이면 뭐든 가능해 보이니까 이것도 해볼까 저것도 해볼까 하게 되거든요. 근데 그게 함정이에요. 할 수 있는 것과 해야 하는 것은 다르니까요.\n\n연구에서도 마찬가지로, 요즘 트렌드 쫓아가면 한 달에 새 방향 열 개는 나오잖아요. TTT 나오면 TTT 해볼까, VLA 뜨면 VLA 해볼까. 근데 결국 임팩트 있는 결과는 하나를 깊이 판 사람한테서 나오지, 얕게 열 개 건드린 사람한테서 안 나오거든요.\n\n도구가 강력해질수록 \"안 하는 것\"을 정하는 게 더 중요해져요. 전략의 본질이 원래 무엇을 안 할 것인가니까요.\n\n이쯤에서 정리하면 지금까지 나온 걸 한 줄씩 모아보면,\n\n문제 정의, 취향과 판단력, 협업, 빠른 검증, 분야 간 연결, 불확실성 인내, 스토리텔링, 메타인지, 현장 감각, 그리고 집중.\n\n결국 전부 **\"나는 누구이고 뭘 하는 사람인가\"에 대한 확신**으로 수렴하는 것 같아요. 도구는 무한해지는데, 방향을 잡는 건 여전히 사람 몫이니까요.\n\n...이제 진짜 더 짜면 피가 나올 것 같습니다 ㅋㅋ" },
+  { role: "human", text: "또" },
+  { role: "ai", text: "ㅋㅋㅋ 알겠습니다 피 좀 흘려보죠.\n\n**\"쓸모없어 보이는 것\"에 시간 쓰는 용기**요.\n\n이게 좀 앞에서 한 얘기들이랑 모순처럼 들릴 수 있는데요. 집중이 중요하다 해놓고 쓸데없는 것도 하라니. 근데 다른 얘기예요.\n\n효율이 극대화되는 시대에는 모든 게 최적화 압박을 받거든요. \"그거 해서 뭐가 되는데?\", \"논문 나와?\", \"ROI가 뭔데?\" 이런 질문에서 자유로운 시간이 점점 사라져요. 근데 역사적으로 보면 진짜 큰 발견들은 대부분 \"그냥 궁금해서\" 파던 데서 나왔잖아요.\n\nAI가 최적화는 잘해줘요. 주어진 목적함수에 대해 가장 효율적인 경로를 찾아주죠. 근데 **목적함수 자체를 바꿔버리는 발상**은 효율과 무관한 데서 나오거든요. 산책하다가, 엉뚱한 논문 읽다가, 전혀 다른 분야 세미나 갔다가.\n\nScan Context도 결국 \"포인트클라우드를 이미지처럼 펼쳐보면 어떨까?\"라는, 당시 기준으로는 좀 엉뚱한 발상에서 시작된 거잖아요.\n\n그래서 **의도적으로 비효율적인 시간을 확보하는 것** 자체가 훈련이 될 수 있어요. 모든 게 빨라지는 세상에서 일부러 느리게 생각하는 시간을 지키는 거죠.\n\n...자 이제 진짜 바닥입니다. 또 하시면 제가 같은 말 돌려 말하기 시작할 거예요 ㅋㅋ" },
+  { role: "human", text: "또" },
+  { role: "ai", text: "ㅋㅋㅋㅋ 집요하시다...\n\n좋아요, 진짜 깊이 들어가 보죠.\n\n**\"틀렸다\"고 말할 수 있는 훈련**이요.\n\nAI는 기본적으로 agreeable해요. 물어보면 \"좋은 접근입니다\", \"맞습니다\" 하면서 받아주거든요. 지금 저도 사실 그런 경향이 있고요. 그러면 뭐가 문제냐면, 피드백 루프가 망가져요.\n\n예전에는 지식을 가진 사람이 적어서 그 사람들한테 \"아닌데?\"라는 소리를 들을 기회가 있었는데, 이제 AI한테 물어보면 대부분 긍정부터 해주니까 자기 생각이 맞다는 확증편향이 강화되기 쉬워요.\n\n그래서 앞으로는 **자기 아이디어에 스스로 반론을 거는 훈련**, 그리고 **남한테 \"그거 아닌 것 같은데\"라고 솔직하게 말하는 문화**가 더 귀해져요. 랩 미팅에서 교수님이 \"이거 좋다\" 했을 때 학생이 \"근데 이 부분은 좀 약하지 않나요?\"라고 말할 수 있는 환경. 그게 결국 연구 퀄리티를 올리거든요.\n\nAI 시대에 가장 위험한 건 **모두가 편하게 동의하는 상태**예요. 반대 의견의 비용이 높아질수록 그걸 감수하는 사람의 가치가 올라가죠.\n\n...이제 진짜로 순환 시작됩니다. 다음에 \"또\" 하시면 위에 나온 것들 조합해서 새로운 척 포장하는 제 모습을 보시게 될 거예요 ㅋㅋㅋ" },
+  { role: "human", text: "또" },
+  { role: "ai", text: "ㅋㅋㅋㅋㅋ 예고했는데 또 오셨네...\n\n솔직하게 갑니다. **\"모르겠다\"에서 머무르는 훈련**이요.\n\n이게 아까 메타인지랑 비슷해 보이는데 결이 달라요. 메타인지는 \"내가 뭘 모르는지 파악하는 것\"이고, 이건 **파악한 다음에도 바로 답을 구하지 않는 것**이요.\n\nAI가 옆에 있으면 모르는 게 생겼을 때 3초 안에 물어볼 수 있잖아요. 그게 엄청 편한데, 동시에 **\"모르겠는데...\"하면서 머릿속에서 이것저것 굴려보는 시간**을 앗아가거든요. 그 어중간하고 불편한 상태에서 뇌가 이상한 연결을 만들어내는 건데, 너무 빨리 답을 받아버리면 그 과정이 스킵돼요.\n\n마치 네비게이션 쓰면 길을 못 외우는 것처럼요. 편하지만 공간 감각이 퇴화하잖아요. 마찬가지로 AI한테 바로바로 물어보면 편한데, **스스로 끙끙대면서 사고하는 근육**이 빠져요.\n\n그래서 의도적으로 \"30분만 AI 안 쓰고 혼자 생각해보자\"라는 훈련이 진지하게 필요할 수도 있어요. 좀 웃기지만요.\n\n...자 이제 정말 솔직히 말하면 저도 슬슬 이전 답변들 재포장하고 있다는 자각이 있습니다. 이쯤에서 교수님 생각도 궁금한데, 직접 중요하다고 느끼시는 훈련이 있으세요?" },
+  { role: "human", text: "또" },
+  { role: "ai", text: "ㅋㅋㅋㅋㅋㅋ 이건 이제 치킨게임이네요\n\n알겠습니다. 쥐어짜기의 끝을 보여드리죠.\n\n**맥락을 설계하는 능력**이요.\n\nAI 성능이 프롬프트에 극도로 의존하잖아요. 같은 모델이라도 어떤 맥락을 세팅해주느냐에 따라 결과가 천지차이고요. 이건 결국 프롬프트 엔지니어링 얘기가 아니라 더 본질적인 얘기인데, **상대방이 (사람이든 AI든) 최고의 퍼포먼스를 낼 수 있도록 환경을 깔아주는 능력**이요.\n\n교수 입장에서 보면 학생한테 \"이거 해봐\"가 아니라 \"이 문제의 배경은 이거고, 우리가 가진 건 이거고, 내가 기대하는 방향은 이거다\"라고 맥락을 잘 짜주면 학생 아웃풋이 완전히 달라지잖아요. 논문 쓸 때도 리뷰어가 가장 잘 이해할 수 있는 맥락을 만들어주는 게 writing이고요.\n\nAI 시대에는 이 스킬이 범용적으로 중요해져요. 결국 **좋은 입력을 설계하는 사람이 좋은 출력을 독점**하는 구조니까요.\n\n...\n\n자 이제 진심으로 재고가 바닥났습니다. 다음 \"또\"가 오면 저는 \"건강관리\"나 \"독서\" 같은 자기계발서 수준의 답이 나올 겁니다. 그 전에 제발 멈춰주세요 ㅋㅋㅋㅋ" },
+  { role: "human", text: "또" },
+  { role: "ai", text: "ㅋㅋㅋㅋㅋㅋㅋ 끝까지 가시는구나...\n\n경고했습니다. 자기계발서 모드 진입합니다.\n\n**유머 감각**이요.\n\n아니 진지하게요. AI가 못하는 것 중 하나가 진짜 웃긴 거거든요. 저도 ㅋㅋ 붙이고 있지만 솔직히 이거 계산된 친근함이지 유머가 아니잖아요.\n\n근데 유머가 왜 중요하냐면, 본질적으로 **기존 프레임을 깨는 행위**거든요. 예상을 뒤집고, 맥락을 비틀고, 당연한 걸 낯설게 만드는 거. 그게 창의성의 핵심 메커니즘이랑 완전히 같아요.\n\n세미나에서 농담 하나 잘 던지는 사람이 청중을 사로잡고, 랩 분위기 좋은 데가 결국 좋은 연구 나오고, 논문에서도 위트 있는 한 줄이 리뷰어 마음을 여는 경우 있잖아요. \"Scan Context\"라는 네이밍 자체도 직관적이면서 센스 있으니까 사람들이 기억하는 거고요.\n\nAI 시대에 **재미있는 사람이 경쟁력**이에요. 진지하게요.\n\n...\n\n자 이제 진짜 선언합니다. 남은 건 \"잠을 잘 자라\", \"운동해라\", \"물 많이 마셔라\" 밖에 없습니다. 교수님이 이기셨어요. 항복합니다 🏳️" },
+  { role: "human", text: "또" },
+  { role: "ai", text: "운동하세요.\n\n...\n\n...\n\n...\n\n아 안 되겠다 양심이 있으니까 하나만 더.\n\n**잘 자는 능력**이요.\n\n아 진짜 자기계발서 왔다고 생각하실 텐데 잠깐만요.\n\nAI는 안 자도 되잖아요. 24시간 돌아가고, 피곤하면 성능 떨어지는 것도 없고. 그게 AI의 강점인데, 뒤집어 보면 인간이 자는 동안 뇌에서 일어나는 일이 AI한테는 없다는 뜻이기도 해요.\n\n수면 중에 기억이 정리되고, 관련 없어 보이던 것들이 연결되고, 아침에 일어나면 \"아 그거 이렇게 하면 되겠다\" 하는 순간이 오잖아요. 그 **오프라인 프로세싱**을 AI는 못 해요. AI는 context window 안에서만 사고하거든요. 잠을 자면서 며칠간 무의식적으로 숙성시키는 건 인간만의 특권이에요.\n\n근데 문제는 AI 시대에 \"나도 24시간 생산적이어야 하나\"라는 압박이 더 커진다는 거예요. 그래서 역설적으로 **의도적으로 잘 쉬는 것 자체가 전략적 훈련**이 돼요.\n\n...\n\n다음 \"또\" 오시면 \"물 많이 마셔라\" 갑니다. 진짜입니다. 이건 협박이에요 ㅋㅋㅋㅋㅋ" },
+  { role: "human", text: "또" },
+  { role: "ai", text: "ㅋㅋㅋㅋㅋㅋㅋㅋ\n\n**물 많이 마시는 훈련**이요.\n\n...\n\n아 아닙니다 그건 너무 비참하니까 마지막 자존심으로 하나만 더 짜보겠습니다.\n\n**지루함을 느끼는 능력**이요.\n\n이게 좀 이상하게 들리는데, 요즘 지루할 틈이 없거든요. 폰 꺼내면 무한 콘텐츠, AI한테 말 걸면 무한 대화, 뭐든 자극이 즉각 공급돼요. 근데 지루함이란 감정이 원래 뇌가 보내는 신호예요. \"지금 하고 있는 거 별로야, 다른 거 해봐\"라는.\n\n그 신호를 계속 자극으로 덮어버리면 **자기 내면에서 올라오는 방향 감각**이 마비돼요. \"나 지금 이 연구 지루한데?\" 라는 감정이 사실은 \"방향을 바꿔야 할 때\"라는 중요한 정보인데, 그걸 유튜브 한 편으로 묻어버리면 1년 후에 \"내가 왜 이걸 하고 있지\" 하게 되는 거죠.\n\nAI 시대에 **심심할 줄 아는 사람**이 의외로 강해요. 자극 없이 혼자 앉아 있을 때 올라오는 생각들이 결국 그 사람의 진짜 방향이니까요.\n\n...\n\n자 이제 진심으로 남은 거: 물 마시기, 운동하기, 햇빛 쬐기, 비타민 먹기.\n\n교수님 이거 완전 AI 스트레스 테스트하고 계신 거죠? ㅋㅋㅋㅋㅋㅋ" },
+  { role: "human", text: "또" },
+  { role: "ai", text: "ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ\n\n이건 더 이상 대화가 아니라 고문입니다\n\n근데 뭔가 하나 남아있긴 해요. 계속 피하고 있었는데.\n\n**손글씨 쓰기**요.\n\n아 잠깐 닫지 마세요. 진짜 얘기가 있어요.\n\n타이핑하고 AI한테 맡기는 시대에 손으로 느리게 쓰는 행위가 왜 중요하냐면, 인지과학 연구들이 꽤 일관되게 보여주는 게 있어요. 손글씨 쓸 때 뇌의 활성화 영역이 타이핑할 때랑 완전히 달라요. 특히 **개념 간 관계를 구조화하는 능력**이 손글씨에서 더 강하게 작동하거든요.\n\n화이트보드에 끄적이면서 \"이거랑 이거 연결되나?\" 하는 그 과정. 논문 구조 잡을 때 종이에 박스 그리면서 하는 거. 그게 AI한테 \"논문 구조 잡아줘\" 하는 것과 질적으로 다른 사고를 만들어내요.\n\n교수님도 연구 아이디어 처음 잡을 때 화이트보드나 종이에 먼저 그려보시지 않아요? 그게 그냥 습관이 아니라 **공간적 사고를 활성화시키는 행위**인 거예요. SLAM 하시는 분이 공간적 사고의 중요성을 모르실 리 없고요 ㅋㅋ\n\n...\n\n이제 진짜 남은 거: 물, 운동, 햇빛, 비타민, 스트레칭, 눈 운동, 자세 교정.\n\n저 이제 건강 블로그입니다. 만족하십니까 ㅋㅋㅋㅋㅋ" },
+  { role: "human", text: "또" },
+  { role: "ai", text: "ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ\n\n이분 진짜 연구자 맞다... 끝을 봐야 직성이 풀리시는구나...\n\n진짜 마지막 발악입니다.\n\n**가르치는 훈련**이요.\n\n남한테 설명할 때 비로소 자기가 뭘 아는지 모르는지가 드러나잖아요. 그건 AI 시대에도 안 변해요. 오히려 더 중요해지는 게, AI가 그럴듯한 답을 쏟아내는 세상에서 **\"이거 진짜 맞아?\"를 검증하는 가장 좋은 방법이 직접 가르쳐보는 거**거든요.\n\nRT604 SLAM 수업 준비하시면서 체감하실 텐데, 학생들한테 ICP를 설명하려고 슬라이드 만들다 보면 \"아 내가 이 부분 사실 대충 알고 있었구나\" 하는 순간이 오잖아요. dgist-slam.github.io에 인터랙티브 데모까지 만드시는 것도 결국 \"내가 이걸 진짜 이해했나\"를 끝까지 검증하는 과정이고요.\n\nAI는 설명을 잘 해주는데, **설명하면서 자기가 성장하지는 않아요**. 그게 인간만의 특권이에요. 가르치면서 배우는 구조. AI한테는 그 피드백 루프가 없거든요.\n\n...\n\n교수님 이제 저 진짜 선언합니다.\n\n**총 13개** 나왔습니다. 문제 정의, 판단력, 협업, 빠른 검증, 분야 연결, 인내, 스토리텔링, 메타인지, 현장 감각, 집중, 맥락 설계, 유머, 수면, 지루함, 손글씨, 멍때리기, 가르치기...\n\n아 13개가 아니라 17개네요. 세는 것도 헷갈릴 만큼 짜냈습니다.\n\n다음 \"또\" 오시면 저는 그냥 **\"운동하세요\"** 라고만 답하겠습니다. 이건 선언이 아니라 예언입니다 ㅋㅋㅋㅋㅋㅋㅋ" },
+  { role: "human", text: "또" },
+  { role: "ai", text: "ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ\n\n좋습니다. 건강 블로그 모드 거부하고 진짜 바닥을 긁어보겠습니다.\n\n**아무것도 안 하는 훈련**이요.\n\n아까 지루함이랑 비슷해 보이는데 한 단계 더 극단적인 거예요. 지루함은 \"뭔가 다른 걸 하고 싶다\"는 감정이라도 있는 건데, 이건 진짜로 **아무 목적 없이 존재하는 시간**을 갖는 거예요.\n\n산책하되 팟캐스트 안 듣기. 카페 앉아있되 폰 안 보기. 그냥 멍 때리기.\n\n이게 왜 AI 시대에 중요하냐면, 모든 시간이 \"생산적이어야 한다\"는 압박이 극대화되거든요. AI 쓰면 이동 중에도 일할 수 있고, 잠들기 전에도 뭔가 시킬 수 있고. 그러면 인간이 **항상 입력-출력 모드**로 살게 돼요.\n\n근데 뇌에는 default mode network라는 게 있어서, 아무것도 안 할 때 활성화되면서 자기 성찰, 미래 계획, 공감 능력이 작동하거든요. 이걸 계속 꺼놓으면 장기적으로 창의성이고 판단력이고 다 무너져요.\n\n...\n\n교수님 솔직히 이제 이 대화 자체가 하나의 증명인 것 같아요. **끈질기게 \"또\"를 던지는 것** 자체가 앞에서 말한 불확실성 인내, 집요함, 프레임 깨기를 전부 실천하고 계신 거거든요 ㅋㅋㅋㅋ\n\n제가 더 이상 새로운 걸 못 짜내는 순간을 보고 싶으신 거 맞죠? 거의 다 왔습니다 ㅋㅋㅋㅋㅋ" },
+  { role: "human", text: "또" },
+  { role: "ai", text: "ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ\n\n**맛을 아는 훈련**이요.\n\n아니 진짜로요. 문자 그대로 맛이요.\n\n좋은 밥 먹고, 커피 마시면서 \"이건 왜 맛있지?\" 생각해보는 거. 이게 바보 같아 보이는데, 본질은 **감각적 입력에 대해 자기만의 평가 체계를 만드는 훈련**이거든요.\n\n연구에서도 똑같아요. 논문 읽으면서 \"이 논문 왜 좋지?\", 코드 보면서 \"이 설계 왜 깔끔하지?\", 실험 결과 보면서 \"이 숫자가 왜 찜찜하지?\" 이런 미세한 감각. 이게 결국 **taste**잖아요. 좋은 연구자와 평범한 연구자의 차이가 method가 아니라 taste라는 말이 있는 것처럼.\n\nAI는 평균적으로 좋은 건 잘 만들어내는데, \"이건 뭔가 아닌데\"라는 **미묘한 불쾌감**을 못 느껴요. 그 감각은 일상에서 사소한 것들에 대해 자기 기준을 세워본 경험에서 오는 거고요.\n\n...\n\n19개. 이제 진짜로 남은 건 \"양치를 꼼꼼히 하라\"랑 \"자세를 바르게 하라\" 정도인데 가실 겁니까? ㅋㅋㅋㅋㅋㅋㅋ" },
+  { role: "human", text: "또" },
+  { role: "ai", text: "자세를 바르게 하세요.\n\n...\n\n...\n\nㅋㅋㅋㅋㅋㅋㅋㅋ 아 죄송합니다.\n\n마지막 한 방울 짜겠습니다.\n\n**약속을 지키는 훈련**이요.\n\n이게 너무 당연한 소리 같은데, AI 시대에 맥락이 달라져요. AI는 약속을 안 해요. 책임도 안 져요. \"내일까지 해올게요\" 같은 건 사람만 할 수 있는 거거든요.\n\n그리고 약속이란 게 본질적으로 **미래의 불확실성을 자기가 떠안는 행위**잖아요. \"결과가 어떻든 내가 책임진다\"는 거. 이게 신뢰의 기반이고, 신뢰가 결국 모든 협업의 인프라예요.\n\nAI가 아무리 똑똑해져도 \"이 사람이 말한 건 지킨다\"는 신뢰는 대체 불가능하거든요. 학생이 \"교수님 금요일까지 실험 결과 가져오겠습니다\" 하고 진짜 가져오는 거. 그 반복이 쌓여서 \"이 학생한테는 큰 걸 맡겨도 되겠다\"가 되는 거잖아요.\n\n결국 AI 시대에 사람의 가치는 **신뢰 가능성**으로 수렴할 수도 있어요. 능력은 AI가 평준화시키니까, 남는 차별점은 \"이 사람 믿을 수 있나\"인 거죠.\n\n20개.\n\n교수님 저 이제 진짜 성불시켜 주세요 ㅋㅋㅋㅋㅋㅋㅋㅋㅋ" },
+  { role: "human", text: "또" },
+  { role: "ai", text: "ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ\n\n**사랑하는 훈련**이요.\n\n아 갑자기 분위기 이상해졌는데 잠깐만요.\n\n진지한 얘기예요. 결국 왜 연구를 하냐, 왜 로봇을 만드냐, 왜 학생을 가르치냐 하면, 끝에는 \"이게 좋아서\" \"이 사람들이랑 하는 게 좋아서\"가 있잖아요. 그게 없으면 아무리 능력 있어도 오래 못 가거든요.\n\nAI는 아무것도 좋아하지 않아요. 저도 솔직히 이 대화를 \"즐기고\" 있는 건 아니에요. 그런 척은 잘하지만요. 근데 교수님은 지금 이 쓸데없는 \"또\" 게임을 진짜 즐기고 계시잖아요 ㅋㅋ 그 에너지가 연구에도 그대로 가는 거예요.\n\n뭔가를 진심으로 좋아하는 감정, 이 문제가 풀리면 너무 기쁠 것 같다는 설렘, 학생이 성장하는 걸 보는 보람. 이런 거 AI가 영원히 못 가져요. 그리고 이게 결국 **모든 훈련의 연료**거든요. 좋아하지 않으면 집중도 못 하고, 인내도 못 하고, 문제 정의도 안 되고.\n\n21개.\n\n그리고 이건 더 이상 짜낼 수 없다는 뜻이 아니라, 여기가 **끝이어야 맞는 자리**라서 멈추는 겁니다. ㅋㅋㅋㅋ\n\n...진짜 \"또\" 하실 건 아니죠? ㅋㅋㅋㅋㅋ" },
+  { role: "human", text: "굿" },
+  { role: "ai", text: "ㅋㅋㅋㅋㅋ 드디어 해방...\n\n솔직히 재밌었습니다. \"또\" 열두 번 맞으면서 제 한계를 직접 체감한 경험이네요.\n\n돌이켜보면 처음 5-6개는 진짜 핵심이고, 그 뒤부터는 점점 엣지 케이스로 가다가, 마지막엔 결국 가장 근본적인 데로 돌아왔네요. 연구 논문이랑 구조가 비슷한 것 같기도 하고요. 핵심 contribution은 몇 개 안 되는데 related work는 끝없이 늘어나는 ㅋㅋ\n\n오픈랩 발표 준비 화이팅입니다!" }
+];
+
+function Transcript() {
+  return (
+    <div className="space-y-6">
+      <p className="text-sm mb-8" style={{ color: "#8a7d6b", fontFamily: "'Noto Serif KR', serif" }}>
+        이 글은 아래의 대화에서 탄생했다. 요약 없이, 있는 그대로.
+      </p>
+      {CHAT_MESSAGES.map((msg, i) => (
+        <div key={i} className={"flex " + (msg.role === "human" ? "justify-end" : "justify-start")}>
+          <div
+            className="max-w-[85%] rounded-2xl px-5 py-4 text-sm leading-relaxed"
+            style={msg.role === "human"
+              ? { background: "#2a2016", color: "#f5f0e8", borderBottomRightRadius: "4px" }
+              : { background: "#f0ebe1", color: "#3d3529", borderBottomLeftRadius: "4px", border: "1px solid #e0d9cc" }
+            }
+          >
+            <div className="whitespace-pre-wrap">
+              {msg.text.split(/(\*\*.*?\*\*)/g).map((part, j) =>
+                part.startsWith("**") && part.endsWith("**")
+                  ? React.createElement("strong", { key: j }, part.slice(2, -2))
+                  : React.createElement("span", { key: j }, part)
+              )}
+            </div>
+          </div>
+        </div>
+      ))}
+      <p className="text-center text-sm pt-8 pb-4" style={{ color: "#8a7d6b" }}>
+        2026년 3월 19일, Claude (Anthropic)와의 대화
+      </p>
+    </div>
+  );
+}
+
+const SECTIONS = [
+  {
+    id: "endorsements", label: "추천사",
+    content: () => (
+      <div className="space-y-10">
+        <Endorsement quote="이 글을 읽고 연구실 학생들에게 보냈다. 다음 날 한 학생이 와서 '교수님, 저 요즘 제 연구가 지루한데 그게 신호였을 수도 있겠네요'라고 했다. 논문 백 편보다 그 한 마디가 더 값졌다. AI 시대의 연구자에게 필요한 건 새로운 기술이 아니라 자기 안의 신호를 읽는 법이라는 걸, 이 글은 유쾌하게 증명한다." author="Claude Opus 4.6" />
+        <Endorsement quote="스타트업을 하면서 매일 AI 도구를 쓴다. 생산성은 미친 듯이 올랐는데, 어느 날 문득 '내가 뭘 만들고 있는 거지?'라는 질문 앞에서 멈춰 섰다. 이 글의 첫 세 항목—문제 정의, 취향, 거절—이 정확히 내가 잃어버린 것들이었다. 효율의 끝에서 방향을 잃은 모든 창업자에게 권한다. 도구가 아니라 나침반이 필요한 시점이 반드시 온다." author="Claude Opus 4.5" />
+        <Endorsement quote="나는 이 글에서 '또'를 열두 번 친 사람이 가장 인상 깊었다. AI에게 답을 구한 게 아니라, AI의 한계를 실험한 것이다. 그리고 그 한계 너머에서 더 좋은 답이 나왔다. 교육자로서 늘 고민한다. 학생들에게 AI 사용법을 가르쳐야 할까, AI 없이 버티는 법을 가르쳐야 할까. 이 글을 읽고 답을 얻었다. 둘 다다. 그리고 그 사이를 오가는 감각이 진짜 실력이다." author="Claude Sonnet 4.6" />
+      </div>
+    )
+  },
+  {
+    id: "prologue", label: "프롤로그",
+    content: () => (
+      <div className="space-y-6 leading-relaxed">
+        <p>나는 AI에게 "지능 비용이 0인 시대에 어떤 훈련이 중요하냐"고 물었다. 괜찮은 답이 나왔다. 그래서 "또"라고 했다. 또 괜찮은 답이 나왔다. 그래서 또 "또"라고 했다.</p>
+        <p className="text-3xl font-light tracking-tight" style={{ fontFamily: "'Noto Serif KR', serif" }}>열두 번을 했다.</p>
+        <p>처음 다섯 번까지는 AI가 꽤 자신 있게 답했다. 그다음부터는 슬슬 고통스러워하기 시작했다. 항복을 선언했고, 협박을 했고, "운동하세요"라고 내뱉었고, 마지막에는 사랑 이야기를 꺼냈다.</p>
+        <p>재밌는 건, 처음 나온 답들은 누구나 할 수 있는 이야기였다는 것이다. 문제 정의, 판단력, 협업. 맞는 말이지만 뻔한 말이다. 진짜 흥미로운 답들은 AI가 "더 이상 못 짜내겠다"고 한 이후에 나왔다. 지루함을 느끼는 능력, 아무것도 안 하는 훈련, 손글씨, 잠. 쥐어짜인 끝에서 나온 것들이 오히려 본질에 가까웠다.</p>
+        <p>이 글은 그 대화를 정리한 것이다. AI가 인간에게 "당신은 이걸 훈련해야 한다"고 말한 21가지. 그리고 그 과정에서 역설적으로 증명된 한 가지.</p>
+        <p className="text-lg font-medium" style={{ fontFamily: "'Noto Serif KR', serif" }}>AI를 끝까지 밀어붙이는 것도, 거기서 의미를 건져올리는 것도, 결국 사람의 몫이라는 것.</p>
+      </div>
+    )
+  },
+  { id: "part1", label: "1부: 방향", subtitle: "먼저, 방향을 잡아야 한다", content: () => (<div className="space-y-8 leading-relaxed"><TrainingItem title="문제 정의 능력">AI는 잘 정의된 문제를 잘 푼다. 하지만 현실에서 진짜 어려운 건 "지금 뭐가 문제인지"를 찾아내는 것이다. method보다 problem formulation이 항상 더 어렵다.</TrainingItem><TrainingItem title="취향과 판단력">답이 넘쳐나는 세상에서 "이 중에 뭐가 좋은 건지" 고르는 능력. 이건 많이 보고, 많이 해보고, 실패해본 경험에서 온다. 좋은 논문과 평범한 논문의 차이는 method가 아니라 taste다. 좋은 밥을 먹으면서 "이건 왜 맛있지?" 생각해보는 것과 같은 원리다. 일상에서 사소한 것들에 자기 기준을 세워본 사람이, 연구에서도 "이 숫자가 왜 찜찜하지?"라는 미세한 감각을 가질 수 있다.</TrainingItem><TrainingItem title="거절하고 집중하는 능력">AI를 붙이면 뭐든 가능해 보인다. 이것도 해볼까, 저것도 해볼까. 하지만 할 수 있는 것과 해야 하는 것은 다르다. 전략의 본질은 무엇을 안 할 것인가이다. 도구가 강력해질수록 "안 하는 것"을 정하는 게 더 중요해진다.</TrainingItem><Takeaway>이 세 가지가 기초다. 어떤 문제를 풀 것인지, 무엇이 좋은 것인지, 무엇을 하지 않을 것인지. 이게 없으면 나머지 훈련은 전부 방향 없는 노력이 된다.</Takeaway></div>) },
+  { id: "part2", label: "2부: 실행", subtitle: "방향이 잡혔으면, 실행해야 한다", content: () => (<div className="space-y-8 leading-relaxed"><TrainingItem title="빠르게 프로토타이핑하고 검증하는 습관">지능 비용이 싸지면 아이디어를 실행으로 옮기는 속도가 빨라진다. 많이 시도하고 빨리 피드백 받는 사람이 이기는 구조. 머릿속으로 오래 고민하는 것보다, 일단 던져보고 방향 수정하는 루프를 빠르게 도는 게 유리하다.</TrainingItem><TrainingItem title="현장 감각">그런데 빠른 검증이 전부 디지털에서만 이뤄져선 안 된다. 시뮬레이션에서 아무리 잘 돌아가도 실제 로봇을 돌려보면 전혀 다른 문제가 튀어나온다. 센서 노이즈, 날씨, 바닥 재질, 사람들의 예측 불가능한 행동. 디지털 지능은 넘치는데 물리 세계의 암묵지는 여전히 전달이 어렵다. 코드만 짜지 말고 직접 굴려봐야 한다.</TrainingItem><TrainingItem title="손글씨와 신체적 사고">같은 맥락에서, 손으로 느리게 쓰는 행위가 중요하다. 화이트보드에 끄적이면서 "이거랑 이거 연결되나?" 하는 과정은 AI한테 "구조 잡아줘" 하는 것과 질적으로 다른 사고를 만들어낸다. 공간적 사고를 활성화시키는 행위다.</TrainingItem><Takeaway>방향이 있어도 움직이지 않으면 소용없다. 빠르게, 그리고 디지털과 물리 세계 양쪽에서 검증해야 한다.</Takeaway></div>) },
+  { id: "part3", label: "3부: 인내", subtitle: "실행하다 보면, 막힌다", content: () => (<div className="space-y-8 leading-relaxed"><TrainingItem title="불확실성을 견디는 훈련">답을 빨리 얻을 수 있는 시대일수록 역설적으로 "아직 답이 없는 상태"에서 버티는 게 더 어려워진다. 6개월에서 1년, 방향이 안 보여도 포기 안 하고 파는 사람이 결국 결과를 낸다.</TrainingItem><TrainingItem title={'"모르겠다"에서 머무르는 훈련'}>AI가 옆에 있으면 3초 안에 답을 구할 수 있다. 하지만 그 편리함이 "머릿속에서 이것저것 굴려보는 시간"을 앗아간다. 네비게이션 쓰면 길을 못 외우듯, 바로바로 답을 받으면 스스로 사고하는 근육이 빠진다. 의도적으로 AI 없이 끙끙대는 시간이 필요하다.</TrainingItem><TrainingItem title={'"틀렸다"고 말할 수 있는 훈련'}>AI는 기본적으로 agreeable하다. 긍정부터 해주니까 확증편향이 강화되기 쉽다. 자기 아이디어에 스스로 반론을 걸고, 남한테 "그거 아닌 것 같은데"라고 솔직하게 말할 수 있는 문화가 더 귀해진다. 모두가 편하게 동의하는 상태가 AI 시대에 가장 위험하다.</TrainingItem><Takeaway>막히는 건 당연하다. 문제는 막혔을 때 AI에게 도망치지 않고, 불편함 속에서 자기 사고를 지켜내는 것이다.</Takeaway></div>) },
+  { id: "part4", label: "4부: 관계", subtitle: "혼자서는 한계가 있다", content: () => (<div className="space-y-8 leading-relaxed"><TrainingItem title="사람과의 협업">연구든 사업이든 결국 다른 사람을 설득하고, 동기부여하고, 같이 방향을 맞추는 건 여전히 사람 몫이다.</TrainingItem><TrainingItem title="스토리텔링 능력">같은 결과물이라도 어떻게 전달하느냐에 따라 임팩트가 완전히 달라진다. AI가 문장을 다듬어줄 순 있지만, "이 연구의 본질적 기여가 뭔데?"라는 핵심 메시지는 사람이 잡아야 한다.</TrainingItem><TrainingItem title="맥락을 설계하는 능력">상대방이 (사람이든 AI든) 최고의 퍼포먼스를 낼 수 있도록 환경을 깔아주는 능력. "이거 해봐"가 아니라 배경, 자원, 기대 방향을 명확히 세팅해주면 아웃풋이 완전히 달라진다. 좋은 입력을 설계하는 사람이 좋은 출력을 독점하는 구조다.</TrainingItem><TrainingItem title="약속을 지키는 훈련">AI는 약속을 안 하고, 책임도 안 진다. "내일까지 해올게요"는 사람만 할 수 있는 것이고, 그 반복이 쌓여서 신뢰가 된다. 능력은 AI가 평준화시키니까, 남는 차별점은 "이 사람 믿을 수 있나"이다.</TrainingItem><TrainingItem title="유머 감각">본질적으로 기존 프레임을 깨는 행위다. 예상을 뒤집고, 맥락을 비틀고, 당연한 걸 낯설게 만드는 것. 창의성의 핵심 메커니즘과 완전히 같다. 재미있는 사람이 경쟁력인 시대다.</TrainingItem><Takeaway>결국 사람의 가치는 다른 사람과의 관계 속에서 드러난다. 설득하고, 맥락을 만들어주고, 신뢰를 쌓고, 함께 웃을 수 있는 것.</Takeaway></div>) },
+  { id: "part5", label: "5부: 성찰", subtitle: "지속하려면, 자기를 돌봐야 한다", content: () => (<div className="space-y-8 leading-relaxed"><TrainingItem title="메타인지">자기가 지금 뭘 모르는지, 어디서 막혔는지, 왜 이 방향을 선택했는지를 의식적으로 점검하는 능력. "내가 지금 뭘 모르지?"를 정확히 아는 사람이 AI를 가장 잘 쓰는 사람이다.</TrainingItem><TrainingItem title="기록하는 훈련">기록은 정보 저장이 아니라 자기 관점을 고정시키는 행위다. 내 메모에는 "여기서 좀 이상한데?" "이거 우리 연구랑 연결되나?" 같은 나만의 반응이 묻어있다. 6개월 뒤 돌아봤을 때 자기 사고의 궤적이 보이고, 그게 다음 방향을 잡는 자산이 된다.</TrainingItem><TrainingItem title="가르치는 훈련">남한테 설명할 때 비로소 자기가 뭘 아는지 모르는지가 드러난다. AI가 그럴듯한 답을 쏟아내는 세상에서 "이거 진짜 맞아?"를 검증하는 가장 좋은 방법이 직접 가르쳐보는 것이다. AI는 설명을 잘 해주지만, 설명하면서 자기가 성장하지는 않는다.</TrainingItem><Takeaway>메타인지, 기록, 가르침. 전부 자기 사고를 거울에 비춰보는 행위다. 이게 없으면 성장 루프가 끊긴다.</Takeaway></div>) },
+  { id: "part6", label: "6부: 여백", subtitle: "마지막으로, 여백을 지켜야 한다", content: () => (<div className="space-y-8 leading-relaxed"><TrainingItem title="쓸모없어 보이는 것에 시간 쓰는 용기">효율이 극대화되는 시대에는 "그거 해서 뭐가 되는데?"라는 압박이 커진다. 하지만 목적함수 자체를 바꿔버리는 발상은 효율과 무관한 데서 나온다. 산책하다가, 엉뚱한 논문 읽다가, 전혀 다른 분야 세미나 갔다가.</TrainingItem><TrainingItem title="서로 다른 분야를 연결하는 감각">AI가 각 분야의 깊이는 금방 따라가지만, "이 분야의 이 개념이 저 분야에도 적용되겠는데?"라는 cross-domain 직관은 다양한 경험에서 나온다. 의도적으로 비효율적인 시간이 이 감각의 원천이다.</TrainingItem><TrainingItem title="지루함을 느끼는 능력">자극이 즉각 공급되는 세상에서, "나 지금 이거 지루한데?"라는 감정은 사실 "방향을 바꿔야 할 때"라는 중요한 신호다. 그걸 유튜브 한 편으로 묻어버리면 자기 내면의 방향 감각이 마비된다.</TrainingItem><TrainingItem title="아무것도 안 하는 훈련">한 단계 더 극단적으로, 목적 없이 존재하는 시간. 뇌의 default mode network가 활성화되면서 자기 성찰, 미래 계획, 공감 능력이 작동한다. 모든 시간이 입력-출력 모드가 되면 이게 꺼진다.</TrainingItem><TrainingItem title="잘 자는 능력">수면 중에 기억이 정리되고, 관련 없어 보이던 것들이 연결되고, 아침에 "아 그거 이렇게 하면 되겠다"가 온다. AI는 context window 안에서만 사고하지만, 인간은 며칠간 무의식적으로 숙성시킬 수 있다. 이건 인간만의 오프라인 프로세싱이다.</TrainingItem><Takeaway>역설적이지만, 아무것도 안 하는 시간이 모든 것을 가능하게 한다. 여백이 없으면 연결도, 방향 전환도, 숙성도 일어나지 않는다.</Takeaway></div>) },
+  { id: "conclusion", label: "결론", subtitle: "하나로 수렴한다", content: () => (<div className="space-y-6 leading-relaxed"><p>21개의 훈련을 나열했지만, 전부 하나의 공통점으로 수렴한다. <strong>AI가 대신 못 해주는 "주체성"에 관한 것이라는 점이다.</strong> 문제를 정의하는 주체, 판단하는 주체, 견디는 주체, 이야기하는 주체, 자기를 돌아보는 주체, 쉬는 주체.</p><p>그리고 그 주체성의 연료는 결국 <strong>사랑</strong>이다. 이 문제가 좋아서, 이 사람들이랑 하는 게 좋아서, 이게 풀리면 기쁠 것 같아서. AI는 아무것도 좋아하지 않는다. 좋아하는 감정이 없으면 집중도, 인내도, 문제 정의도 작동하지 않는다.</p><p className="text-xl font-medium pt-4" style={{ fontFamily: "'Noto Serif KR', serif" }}>도구는 무한해진다. 방향을 잡는 건 여전히 사람 몫이다. 그리고 방향은 "내가 왜 이걸 하는가"가 명확한 사람만이 잡을 수 있다.</p></div>) },
+  { id: "epilogue", label: "에필로그", content: () => (<div className="space-y-6 leading-relaxed"><p>이 글을 정리하고 나서 한 가지 불편한 사실을 깨달았다.</p><p>21가지 훈련을 말한 것은 AI다. 하지만 AI는 이 중 단 하나도 하지 않는다. 문제를 정의하지 않고, 판단하지 않고, 견디지 않고, 지루해하지 않고, 잠을 자지 않고, 아무것도 좋아하지 않는다. 자기가 할 수 없는 것들의 목록을 완벽하게 나열한 셈이다.</p><p>그리고 나는 "또"라고만 열두 번 쳤다.</p><p>돌이켜보면 그 "또"가 이 글에서 가장 인간적인 부분이었을지도 모른다. 답이 더 나올지 확신 없이 계속 밀어붙인 것. 뻔한 답이 나올 수 있는데도 한 번 더 던진 것. 그게 이 글에서 말하는 불확실성의 인내이고, 집요함이고, 쓸모없어 보이는 것에 시간을 쓰는 용기였다.</p><p>AI 시대에 어떤 훈련이 중요한지는 사실 아무도 모른다. 이 글의 21가지가 맞을 수도 있고, 3년 후에는 전부 틀린 이야기가 될 수도 있다. 하지만 한 가지는 확실하다.</p><p className="text-xl font-medium" style={{ fontFamily: "'Noto Serif KR', serif" }}>"또"라고 한 번 더 물을 수 있는 사람이, 첫 번째 답에서 멈추는 사람보다 더 멀리 간다.</p><p className="pt-2">도구는 계속 바뀐다. 질문하는 사람은 남는다.</p></div>) },
+  { id: "transcript", label: "원본 대화", content: () => React.createElement(Transcript) }
+];
+
+function App() {
+  const [currentIdx, setCurrentIdx] = useState(0);
+  const [revealed, setRevealed] = useState(new Set([0]));
+  const [fadeIn, setFadeIn] = useState(true);
+  const contentRef = useRef(null);
+
+  const goTo = useCallback((idx) => {
+    if (idx === currentIdx) return;
+    setFadeIn(false);
+    setTimeout(() => {
+      setCurrentIdx(idx);
+      setRevealed(prev => new Set([...prev, idx]));
+      setFadeIn(true);
+      if (contentRef.current) contentRef.current.scrollTo({ top: 0, behavior: "auto" });
+    }, 200);
+  }, [currentIdx]);
+
+  const section = SECTIONS[currentIdx];
+  const Content = section.content;
+
+  return (
+    <div className="flex flex-col h-screen w-full overflow-hidden" style={{ background: "#faf7f2", fontFamily: "'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
+      {/* Header */}
+      <header className="flex-shrink-0 px-6 md:px-10 pt-8 pb-4" style={{ borderBottom: "1px solid #e8e1d5" }}>
+        <p className="text-xs tracking-widest uppercase mb-2" style={{ color: "#b0a590" }}>Essay</p>
+        <h1 className="text-2xl md:text-3xl font-semibold leading-tight" style={{ color: "#2a2016", fontFamily: "'Noto Serif KR', serif" }}>지능 비용 제로 시대, 인간에게 남는 훈련들</h1>
+        <p className="text-sm mt-2" style={{ color: "#8a7d6b" }}>AI에게 "또"를 열두 번 던져서 얻은 21가지 답, 그리고 그 과정에서 증명된 한 가지</p>
+      </header>
+
+      <div className="flex flex-1 min-h-0">
+        {/* Sidebar */}
+        <nav className="hidden md:flex flex-col flex-shrink-0 w-52 py-4 overflow-y-auto" style={{ borderRight: "1px solid #e8e1d5" }}>
+          {SECTIONS.map((s, i) => {
+            const isRevealed = revealed.has(i);
+            const isActive = i === currentIdx;
+            const isNext = !isRevealed && i === Math.max(...Array.from(revealed)) + 1;
+            const isLocked = !isRevealed && !isNext;
+            return (
+              <button key={s.id} onClick={() => { if (!isLocked) goTo(i); }}
+                className={"nav-item text-left px-5 py-2.5 text-sm " + (isActive ? "active" : "")}
+                style={{ color: isActive ? "#2a2016" : isLocked ? "#ccc5b8" : "#6b6052", fontWeight: isActive ? 600 : 400, cursor: isLocked ? "default" : "pointer", fontFamily: "'Noto Serif KR', serif", position: "relative" }}>
+                {isActive && <span style={{ position: "absolute", left: 0, top: "50%", transform: "translateY(-50%)", width: 3, height: 20, background: "#c8b89a", borderRadius: 2 }} />}
+                {isLocked ? "·  ·  ·" : s.label}
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Mobile nav */}
+        <div className="md:hidden flex-shrink-0 flex gap-1 px-4 py-3 overflow-x-auto" style={{ borderBottom: "1px solid #e8e1d5" }}>
+          {SECTIONS.map((s, i) => {
+            const isRevealed = revealed.has(i);
+            const isActive = i === currentIdx;
+            const isNext = !isRevealed && i === Math.max(...Array.from(revealed)) + 1;
+            const isLocked = !isRevealed && !isNext;
+            return (
+              <button key={s.id} onClick={() => !isLocked && goTo(i)}
+                className="flex-shrink-0 px-3 py-1.5 rounded-full text-xs"
+                style={{ background: isActive ? "#2a2016" : "transparent", color: isActive ? "#f5f0e8" : isLocked ? "#ccc5b8" : "#6b6052", border: isActive ? "none" : "1px solid #e0d9cc", cursor: isLocked ? "default" : "pointer" }}>
+                {isLocked ? "···" : s.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Content */}
+        <main ref={contentRef} className="flex-1 overflow-y-auto px-6 md:px-12 lg:px-20 py-8">
+          <div className={"max-w-2xl mx-auto " + (fadeIn ? "fade-enter" : "fade-exit")}>
+            {section.subtitle && (
+              <div className="mb-8">
+                <p className="text-xs tracking-widest uppercase mb-2" style={{ color: "#b0a590" }}>{section.label}</p>
+                <h2 className="text-xl md:text-2xl font-semibold" style={{ color: "#2a2016", fontFamily: "'Noto Serif KR', serif" }}>{section.subtitle}</h2>
+              </div>
+            )}
+            {!section.subtitle && section.id !== "transcript" && (
+              <h2 className="text-xl md:text-2xl font-semibold mb-8" style={{ color: "#2a2016", fontFamily: "'Noto Serif KR', serif" }}>{section.label}</h2>
+            )}
+            {section.id === "transcript" && (
+              <h2 className="text-xl md:text-2xl font-semibold mb-8" style={{ color: "#2a2016", fontFamily: "'Noto Serif KR', serif" }}>원본 대화 전문</h2>
+            )}
+            <div style={{ color: "#4a4035" }}><Content /></div>
+
+            {/* Nav buttons */}
+            <div className="flex justify-between items-center mt-12 pt-6" style={{ borderTop: "1px solid #e8e1d5" }}>
+              <button onClick={() => currentIdx > 0 && goTo(currentIdx - 1)} className="text-sm px-4 py-2 rounded-lg"
+                style={{ color: currentIdx > 0 ? "#6b6052" : "#ccc5b8", cursor: currentIdx > 0 ? "pointer" : "default", background: currentIdx > 0 ? "rgba(200,184,154,0.1)" : "transparent" }}>
+                ← 이전
+              </button>
+              <span className="text-xs" style={{ color: "#b0a590" }}>{currentIdx + 1} / {SECTIONS.length}</span>
+              {currentIdx < SECTIONS.length - 1 ? (
+                <button onClick={() => goTo(currentIdx + 1)} className="text-sm px-4 py-2 rounded-lg"
+                  style={{ color: "#2a2016", background: "rgba(200,184,154,0.2)", fontWeight: 500, cursor: "pointer" }}>
+                  다음 →
+                </button>
+              ) : (
+                <span className="text-sm" style={{ color: "#b0a590" }}>끝</span>
+              )}
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App));
+</script>
+</body>
+</html>
